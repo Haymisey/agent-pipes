@@ -9,7 +9,11 @@
     "ai-filter": "./dist/agents/ai-filter.js",
     "ai-extract-invoices": "./dist/agents/ai-extract-invoices.js",
     "ai-verify-totals": "./dist/agents/ai-verify-totals.js",
-    "ai-csv": "./dist/agents/ai-csv.js"
+    "ai-csv": "./dist/agents/ai-csv.js",
+    "ai-dedup": "./dist/agents/ai-dedup.js",
+    "ai-head": "./dist/agents/ai-head.js",
+    "ai-sort": "./dist/agents/ai-sort.js",
+    "ai-summarize": "./dist/agents/ai-summarize.js"
   },
   "scripts": {
     "build": "tsc",
@@ -21,6 +25,10 @@
     "start:csv": "node dist/agents/ai-csv.js",
     "start:extract-invoices": "node dist/agents/ai-extract-invoices.js",
     "start:verify-totals": "node dist/agents/ai-verify-totals.js",
+    "start:dedup": "node dist/agents/ai-dedup.js",
+    "start:head": "node dist/agents/ai-head.js",
+    "start:sort": "node dist/agents/ai-sort.js",
+    "start:summarize": "node dist/agents/ai-summarize.js",
     "test": "node --test dist/lib/protocol.test.js dist/agents/ai-json.test.js dist/hero-pipeline.test.js",
     "pipe:example": "echo '{\"text\":\"Hello world\"}' | node dist/agents/ai-json.js"
   },

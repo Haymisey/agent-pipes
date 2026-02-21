@@ -11,6 +11,8 @@ Instead of one giant AI that does everything, you compose tiny agents in a pipel
 - **Input:** UTF-8 stdin. Line-delimited JSON (NDJSON) or plain text (use `ai-json` first to normalize).
 - **Output:** UTF-8 stdout. One JSON object per line.
 - **Stateless:** No persistent state; each process is independent.
+- **Empty stdin:** Agents produce no output and exit 0.
+- **Invalid JSON lines:** Agents that expect NDJSON typically skip or wrap bad lines (e.g. treat as `{ "text": "..." }`); see each agent’s behavior.
 
 ## Agents
 
@@ -19,6 +21,10 @@ Instead of one giant AI that does everything, you compose tiny agents in a pipel
 | **ai-json** | Normalize input to NDJSON (one object per line). |
 | **ai-extract** | Extract a field from text: `amount`, `date`, `email` (`--field=`). |
 | **ai-filter** | Pass through only lines matching `--pattern` (optional `--field`, `--invert`). |
+| **ai-dedup** | Deduplicate by `--field` (keep first occurrence). |
+| **ai-head** | Pass through first N lines (`--lines=N`, default 10). |
+| **ai-sort** | Sort by `--field` (optional `--numeric`, `--reverse`). |
+| **ai-summarize** | Add `summary` field (truncate to `--max` chars, default 80). |
 | **ai-extract-invoices** | Extract invoice-like records (amount, date, vendor, description). |
 | **ai-verify-totals** | Sum a numeric field, optional `--expected=N`; adds `total` and `valid`. |
 | **ai-csv** | Convert NDJSON to CSV. |
@@ -84,6 +90,37 @@ cat messages.txt | node dist/agents/ai-json.js \
 cat data.ndjson | node dist/agents/ai-csv.js
 ```
 
+### First 5 lines, then to CSV
+
+```bash
+cat samples/invoices.ndjson | node dist/agents/ai-json.js | node dist/agents/ai-head.js --lines=5 | node dist/agents/ai-csv.js
+```
+
+### Dedupe by email, then filter
+
+```bash
+cat emails.ndjson | node dist/agents/ai-dedup.js --field=email | node dist/agents/ai-filter.js --pattern=@company\.com
+```
+
+### Sort invoices by amount, summarize descriptions
+
+```bash
+cat samples/invoices.ndjson | node dist/agents/ai-json.js | node dist/agents/ai-extract-invoices.js \
+  | node dist/agents/ai-sort.js --field=amount --numeric | node dist/agents/ai-summarize.js --max=40
+```
+
+## Pipelines we've tried
+
+These pipelines have been run against the repo samples or similar data:
+
+| Pipeline | Purpose |
+|----------|---------|
+| `samples/invoices.ndjson` → ai-json → ai-extract-invoices → ai-verify-totals → ai-csv | Invoices to CSV with totals. |
+| `samples/logs.txt` → ai-json → ai-filter --pattern=error | Keep only error log lines. |
+| Invoices → ai-extract-invoices → ai-sort --field=amount --numeric | Sort by amount. |
+| NDJSON → ai-head --lines=5 → ai-csv | First 5 lines to CSV. |
+| NDJSON → ai-dedup --field=email | Unique emails. |
+
 ## Use cases
 
 - **Invoices & receipts** — Extract amounts, dates, vendors; verify totals; export to CSV or spreadsheets.
@@ -127,7 +164,8 @@ Agents must stay stateless: no persistent memory, NDJSON in and out.
 
 ## Roadmap
 
-- [ ] More agents: summarizer, translator, others (generic and domain-specific).
+- [x] More agents: dedup, head, sort, summarize (plus extract, filter, invoices, verify-totals, csv).
+- [ ] More agents: translator, others (generic and domain-specific).
 - [ ] Optional small local model (e.g. 1.5B) per agent for smarter extraction.
 - [ ] Publish as npm package and standalone binaries.
 
