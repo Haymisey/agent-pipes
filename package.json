@@ -1,0 +1,38 @@
+{
+  "name": "agent-pipes",
+  "version": "0.1.0",
+  "description": "Unix-philosophy nano-agents: single-purpose CLI tools that read stdin, write stdout, and pipe together.",
+  "type": "module",
+  "bin": {
+    "ai-json": "./dist/agents/ai-json.js",
+    "ai-extract": "./dist/agents/ai-extract.js",
+    "ai-csv": "./dist/agents/ai-csv.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start:json": "node dist/agents/ai-json.js",
+    "start:extract": "node dist/agents/ai-extract.js",
+    "start:csv": "node dist/agents/ai-csv.js",
+    "test": "node --test dist/**/*.test.js",
+    "pipe:example": "echo '{\"text\":\"Hello world\"}' | node dist/agents/ai-json.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "unix",
+    "pipes",
+    "ai",
+    "agents",
+    "cli"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/agent-pipes.git"
+  }
+}
