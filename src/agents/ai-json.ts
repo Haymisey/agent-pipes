@@ -6,9 +6,15 @@
  *        echo '{"text":"hi"}' | ai-json
  */
 
+import { handleHelpVersion } from "../cli-help.js";
 import { readStdin, parseLines, parseJsonLine, emitJson } from "../protocol.js";
 
 async function main(): Promise<void> {
+  handleHelpVersion(
+    "ai-json",
+    "Normalize input to line-delimited JSON (one object per line). Reads raw text or JSON from stdin.",
+    "cat file.txt | ai-json"
+  );
   const input = await readStdin();
   const lines = parseLines(input);
 

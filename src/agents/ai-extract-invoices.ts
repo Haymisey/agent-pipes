@@ -7,6 +7,7 @@
  * Usage: cat emails.ndjson | ai-json | ai-extract-invoices
  */
 
+import { handleHelpVersion } from "../cli-help.js";
 import { readStdin, parseLines, parseJsonLine, emitJson } from "../protocol.js";
 
 function extractAmount(text: string): string | null {
@@ -34,6 +35,11 @@ function extractDescription(text: string): string {
 }
 
 async function main(): Promise<void> {
+  handleHelpVersion(
+    "ai-extract-invoices",
+    "Extract invoice-like records (amount, date, vendor, description) from NDJSON lines.",
+    "cat emails.ndjson | ai-json | ai-extract-invoices"
+  );
   const input = await readStdin();
   const lines = parseLines(input);
 

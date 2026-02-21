@@ -7,9 +7,16 @@
  * Usage: cat emails.ndjson | ai-json | ai-extract --field amount
  */
 
+import { handleHelpVersion } from "../cli-help.js";
 import { readStdin, parseLines, parseJsonLine, emitJson } from "../protocol.js";
 
 const args = process.argv.slice(2);
+handleHelpVersion(
+  "ai-extract",
+  "Extract a field from text (amount, date, email). Input: NDJSON with 'text' field.",
+  "cat data.ndjson | ai-extract --field=amount",
+  "--field=amount|date|email  Field to extract (default: amount)"
+);
 const fieldArg = args.find((a) => a.startsWith("--field="));
 const field = fieldArg ? fieldArg.split("=")[1] : "amount";
 

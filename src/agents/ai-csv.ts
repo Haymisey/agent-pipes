@@ -5,6 +5,7 @@
  * Usage: cat data.ndjson | ai-csv
  */
 
+import { handleHelpVersion } from "../cli-help.js";
 import { readStdin, parseLines, parseJsonLine, writeStdout } from "../protocol.js";
 
 function escapeCsvCell(value: unknown): string {
@@ -14,6 +15,11 @@ function escapeCsvCell(value: unknown): string {
 }
 
 async function main(): Promise<void> {
+  handleHelpVersion(
+    "ai-csv",
+    "Convert line-delimited JSON to CSV (header + data rows).",
+    "cat data.ndjson | ai-csv"
+  );
   const input = await readStdin();
   const lines = parseLines(input);
   if (lines.length === 0) return;

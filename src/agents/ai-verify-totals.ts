@@ -6,9 +6,16 @@
  *        cat invoices.ndjson | ai-verify-totals --field=amount --expected=100.00
  */
 
+import { handleHelpVersion } from "../cli-help.js";
 import { readStdin, parseLines, parseJsonLine, emitJson } from "../protocol.js";
 
 const args = process.argv.slice(2);
+handleHelpVersion(
+  "ai-verify-totals",
+  "Sum a numeric field and optionally check against --expected. Adds 'total' (and 'valid' if --expected) to each line.",
+  "cat invoices.ndjson | ai-verify-totals [--field=amount] [--expected=N]",
+  "--field=NAME     Field to sum (default: amount)\n  --expected=N    If set, adds valid: true|false"
+);
 const fieldArg = args.find((a) => a.startsWith("--field="));
 const field = fieldArg ? fieldArg.split("=")[1] : "amount";
 const expectedArg = args.find((a) => a.startsWith("--expected="));
