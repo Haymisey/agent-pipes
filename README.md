@@ -36,6 +36,20 @@ npm test
 
 After build, use `npx` or add `node_modules/.bin` to PATH to run `ai-json`, `ai-filter`, etc.
 
+### Try it with sample data
+
+Run the example pipelines using the included samples:
+
+**Invoices → CSV:**
+```bash
+cat samples/invoices.ndjson | node dist/agents/ai-json.js | node dist/agents/ai-extract-invoices.js | node dist/agents/ai-verify-totals.js | node dist/agents/ai-csv.js
+```
+
+**Logs: keep only error lines:**
+```bash
+cat samples/logs.txt | node dist/agents/ai-json.js | node dist/agents/ai-filter.js --pattern=error
+```
+
 ## Example pipelines
 
 ### Invoices → CSV

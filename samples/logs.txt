@@ -1,0 +1,4 @@
+2025-02-01 10:00:00 info: server started
+2025-02-01 10:01:23 error: connection refused
+2025-02-01 10:02:00 info: retry succeeded
+2025-02-01 10:05:00 error: timeout after 30s
