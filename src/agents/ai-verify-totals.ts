@@ -6,8 +6,8 @@
  *        cat invoices.ndjson | ai-verify-totals --field=amount --expected=100.00
  */
 
-import { handleHelpVersion } from "../cli-help.js";
-import { readStdin, parseLines, parseJsonLine, emitJson } from "../protocol.js";
+import { handleHelpVersion } from "../lib/cli-help.js";
+import { readStdin, parseLines, parseJsonLine, emitJson } from "../lib/protocol.js";
 
 const args = process.argv.slice(2);
 handleHelpVersion(

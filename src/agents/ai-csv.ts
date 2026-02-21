@@ -5,8 +5,8 @@
  * Usage: cat data.ndjson | ai-csv
  */
 
-import { handleHelpVersion } from "../cli-help.js";
-import { readStdin, parseLines, parseJsonLine, writeStdout } from "../protocol.js";
+import { handleHelpVersion } from "../lib/cli-help.js";
+import { readStdin, parseLines, parseJsonLine, writeStdout } from "../lib/protocol.js";
 
 function escapeCsvCell(value: unknown): string {
   const s = String(value ?? "");

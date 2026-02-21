@@ -7,8 +7,8 @@
  * Usage: cat emails.ndjson | ai-json | ai-extract-invoices
  */
 
-import { handleHelpVersion } from "../cli-help.js";
-import { readStdin, parseLines, parseJsonLine, emitJson } from "../protocol.js";
+import { handleHelpVersion } from "../lib/cli-help.js";
+import { readStdin, parseLines, parseJsonLine, emitJson } from "../lib/protocol.js";
 
 function extractAmount(text: string): string | null {
   const m = text.match(/\$[\d,]+(?:\.\d{2})?/);

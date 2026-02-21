@@ -93,6 +93,38 @@ cat data.ndjson | node dist/agents/ai-csv.js
 
 Mix and match agents for your own pipelines.
 
+## Project structure
+
+```
+agent-pipes/
+├── src/
+│   ├── lib/              # Shared framework code (do not put agents here)
+│   │   ├── protocol.ts    # NDJSON stdin/stdout helpers
+│   │   ├── cli-help.ts    # --help / --version
+│   │   └── protocol.test.ts
+│   ├── agents/           # One file per agent; add new agents here
+│   │   ├── ai-json.ts
+│   │   ├── ai-extract.ts
+│   │   ├── ai-filter.ts
+│   │   └── ...
+│   └── hero-pipeline.test.ts
+├── samples/              # Sample data for example pipelines
+├── dist/                 # Build output (generated)
+├── package.json
+└── README.md
+```
+
+## Adding an agent
+
+1. **Create** `src/agents/ai-<name>.ts` with a shebang and `main()` that:
+   - Calls `handleHelpVersion(...)` from `../lib/cli-help.js` at the start.
+   - Reads stdin via `readStdin()` from `../lib/protocol.js`, parses with `parseLines()` / `parseJsonLine()`, and writes with `emitJson()` or `writeStdout()`.
+2. **Wire it up** in `package.json`: add an entry under `bin` and a `start:<name>` script pointing at `dist/agents/ai-<name>.js`.
+3. **Build** with `npm run build`. Optionally add a `*.test.ts` next to the agent or an integration test in `src/`.
+4. **Document** the agent in the README Agents table and in an example pipeline if useful.
+
+Agents must stay stateless: no persistent memory, NDJSON in and out.
+
 ## Roadmap
 
 - [ ] More agents: summarizer, translator, others (generic and domain-specific).

@@ -22,7 +22,7 @@ export function showHelp(
 }
 
 export function showVersion(): never {
-  const pkgPath = path.join(__dirname, "..", "package.json");
+  const pkgPath = path.join(__dirname, "..", "..", "package.json");
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { version?: string };
   process.stdout.write(`agent-pipes ${pkg.version ?? "0.0.0"}\n`);
   process.exit(0);

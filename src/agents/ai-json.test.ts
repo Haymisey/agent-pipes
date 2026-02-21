@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { parseLines, parseJsonLine, emitJson } from "../protocol.js";
+import { parseLines, parseJsonLine, emitJson } from "../lib/protocol.js";
 
 describe("ai-json behavior", () => {
   it("wraps plain text in { text }", () => {
