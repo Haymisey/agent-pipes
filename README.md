@@ -1,53 +1,48 @@
 # AgentPipes
 
-**Unix-philosophy nano-agents:** single-purpose CLI tools that read stdin, write stdout, and pipe together. No memory, no shared state—just transform the stream.
+**A framework of nano-agents for the terminal.** Single-purpose tools that read stdin, write stdout, and pipe together—like Unix commands, but for structured data. No memory, no shared state. One agent, one job.
 
-## Idea
+## Why AgentPipes?
 
-Instead of one giant agent, you run tiny agents in a pipeline:
+Instead of one giant AI that does everything, you compose tiny agents in a pipeline. Each does one thing. They're fast, local-friendly, and composable. Same idea as `cat | grep | sort`: NDJSON in, NDJSON out.
 
-```bash
-cat raw_emails.mbox | ai-json | ai-extract-invoices | ai-verify-totals | ai-csv > finances.csv
-```
+## Protocol
 
-Each agent does one thing. They’re fast, local-friendly, and composable.
+- **Input:** UTF-8 stdin. Line-delimited JSON (NDJSON) or plain text (use `ai-json` first to normalize).
+- **Output:** UTF-8 stdout. One JSON object per line.
+- **Stateless:** No persistent state; each process is independent.
+
+## Agents
+
+| Agent | Purpose |
+|-------|---------|
+| **ai-json** | Normalize input to NDJSON (one object per line). |
+| **ai-extract** | Extract a field from text: `amount`, `date`, `email` (`--field=`). |
+| **ai-filter** | Pass through only lines matching `--pattern` (optional `--field`, `--invert`). |
+| **ai-extract-invoices** | Extract invoice-like records (amount, date, vendor, description). |
+| **ai-verify-totals** | Sum a numeric field, optional `--expected=N`; adds `total` and `valid`. |
+| **ai-csv** | Convert NDJSON to CSV. |
+
+Run any agent with `--help` or `--version`.
 
 ## Install
 
 ```bash
-cd agent-pipes
+git clone https://github.com/Haymisey/agent-pipes.git && cd agent-pipes
 npm install
 npm run build
 npm test
 ```
 
-## Usage
+After build, use `npx` or add `node_modules/.bin` to PATH to run `ai-json`, `ai-filter`, etc.
 
-- **ai-json** — Normalize input to line-delimited JSON (one object per line).
-- **ai-extract** — Extract a field from text (e.g. `amount`, `date`, `email`). Use `--field=amount` to choose.
-- **ai-extract-invoices** — Extract invoice-like records (amount, date, vendor, description) from NDJSON lines.
-- **ai-verify-totals** — Sum a numeric field (e.g. `--field=amount`) and optionally check `--expected=<n>`; adds `total` and `valid` to each line.
-- **ai-csv** — Convert NDJSON to CSV.
+## Example pipelines
 
-### Examples
+### Invoices → CSV
+
+Extract invoice-like lines, verify totals, output CSV:
 
 ```bash
-# Raw text → JSON lines
-echo "Hello world" | node dist/agents/ai-json.js
-# {"text":"Hello world"}
-
-# Extract amounts from lines
-echo '{"text":"Total: $42.00"}' | node dist/agents/ai-extract.js --field=amount
-# {"text":"Total: $42.00","amount":"$42.00"}
-
-# Full pipeline: text → json → extract amount → csv
-echo '{"text":"Invoice $10.50"}' ; echo '{"text":"Invoice $20.00"}' | node dist/agents/ai-json.js | node dist/agents/ai-extract.js --field=amount | node dist/agents/ai-csv.js
-```
-
-### Hero pipeline (invoices → CSV)
-
-```bash
-# Sample invoice-like lines → extract invoices → verify totals → CSV
 printf '%s\n' '{"text":"Invoice from Acme Inc. Total: $10.50 due 2025-01-15"}' '{"text":"Paid $20.00 to Beta Corp on Jan 2, 2025"}' \
   | node dist/agents/ai-json.js \
   | node dist/agents/ai-extract-invoices.js \
@@ -55,19 +50,40 @@ printf '%s\n' '{"text":"Invoice from Acme Inc. Total: $10.50 due 2025-01-15"}' '
   | node dist/agents/ai-csv.js
 ```
 
-After `npm run build`, you can link the package and use `ai-json`, `ai-extract`, `ai-extract-invoices`, `ai-verify-totals`, `ai-csv` from anywhere if you add `node_modules/.bin` to PATH or use `npx`.
+### Logs: keep only lines containing "error"
 
-## Protocol
+```bash
+cat app.log | node dist/agents/ai-json.js | node dist/agents/ai-filter.js --pattern=error
+```
 
-- **Input:** UTF-8 stdin. Agents accept line-delimited JSON (NDJSON) or plain text (ai-json normalizes to NDJSON).
-- **Output:** UTF-8 stdout. One JSON object per line.
-- No persistent state; each process is stateless.
+### Extract emails from text, then filter
+
+```bash
+cat messages.txt | node dist/agents/ai-json.js \
+  | node dist/agents/ai-extract.js --field=email \
+  | node dist/agents/ai-filter.js --field=email --pattern=@company\.com
+```
+
+### Quick NDJSON → CSV (any data)
+
+```bash
+cat data.ndjson | node dist/agents/ai-csv.js
+```
+
+## Use cases
+
+- **Invoices & receipts** — Extract amounts, dates, vendors; verify totals; export to CSV or spreadsheets.
+- **Logs & events** — Normalize log lines to NDJSON, filter by pattern or field, pipe to alerting or analytics.
+- **Email triage** — Extract senders, dates, or keywords; filter by domain or subject; feed into other tools.
+- **Structured extraction** — Use `ai-extract` for amounts, dates, emails in any text stream; combine with `ai-filter` to keep only relevant lines.
+
+Mix and match agents for your own pipelines.
 
 ## Roadmap
 
-- [ ] Optional small local model (e.g. 1.5B) per agent for smarter extraction
-- [x] More agents: `ai-verify-totals`, `ai-extract-invoices`
-- [ ] Publish as npm package and standalone binaries
+- [ ] More agents: summarizer, translator, others (generic and domain-specific).
+- [ ] Optional small local model (e.g. 1.5B) per agent for smarter extraction.
+- [ ] Publish as npm package and standalone binaries.
 
 ## License
 

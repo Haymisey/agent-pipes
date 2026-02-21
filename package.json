@@ -6,6 +6,7 @@
   "bin": {
     "ai-json": "./dist/agents/ai-json.js",
     "ai-extract": "./dist/agents/ai-extract.js",
+    "ai-filter": "./dist/agents/ai-filter.js",
     "ai-extract-invoices": "./dist/agents/ai-extract-invoices.js",
     "ai-verify-totals": "./dist/agents/ai-verify-totals.js",
     "ai-csv": "./dist/agents/ai-csv.js"
@@ -15,6 +16,7 @@
     "dev": "tsc --watch",
     "start:json": "node dist/agents/ai-json.js",
     "start:extract": "node dist/agents/ai-extract.js",
+    "start:filter": "node dist/agents/ai-filter.js",
     "start:csv": "node dist/agents/ai-csv.js",
     "start:extract-invoices": "node dist/agents/ai-extract-invoices.js",
     "start:verify-totals": "node dist/agents/ai-verify-totals.js",
