@@ -18,7 +18,7 @@
     "start:csv": "node dist/agents/ai-csv.js",
     "start:extract-invoices": "node dist/agents/ai-extract-invoices.js",
     "start:verify-totals": "node dist/agents/ai-verify-totals.js",
-    "test": "node --test dist/protocol.test.js dist/agents/ai-json.test.js",
+    "test": "node --test dist/protocol.test.js dist/agents/ai-json.test.js dist/hero-pipeline.test.js",
     "pipe:example": "echo '{\"text\":\"Hello world\"}' | node dist/agents/ai-json.js"
   },
   "engines": {
