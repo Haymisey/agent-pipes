@@ -1,10 +1,10 @@
 # AgentPipes
 
-**A framework of nano-agents for the terminal.** Single-purpose tools that read stdin, write stdout, and pipe together—like Unix commands, but for structured data. No memory, no shared state. One agent, one job.
+**A framework of nano-agents for the terminal.** Single-purpose tools that read stdin, write stdout, and pipe together. The key idea: **semantic piping**—where it matters, each stage is a small AI (local LLM) that understands messy, unstructured text, not just regex. So you can dump PDFs, emails, or voice transcripts into a pipeline and get structured data out.
 
 ## Why AgentPipes?
 
-Instead of one giant AI that does everything, you compose tiny agents in a pipeline. Each does one thing. They're fast, local-friendly, and composable. Same idea as `cat | grep | sort`: NDJSON in, NDJSON out.
+Instead of one giant AI that does everything, you compose tiny agents. Some are pure data (filter, sort, dedup); others are **reasoning engines** (e.g. extract invoices from free text using a local LLM). Regex can't read a meeting transcript and infer action items; an LLM can. Same Unix-pipe feel—NDJSON in, NDJSON out—but with real understanding where you need it.
 
 ## Protocol
 
@@ -25,7 +25,7 @@ Instead of one giant AI that does everything, you compose tiny agents in a pipel
 | **ai-head** | Pass through first N lines (`--lines=N`, default 10). |
 | **ai-sort** | Sort by `--field` (optional `--numeric`, `--reverse`). |
 | **ai-summarize** | Add `summary` field (truncate to `--max` chars, default 80). |
-| **ai-extract-invoices** | Extract invoice-like records (amount, date, vendor, description). |
+| **ai-extract-invoices** | Extract invoice/receipt records from unstructured text using a **local LLM** (Ollama). Built-in prompt; no user prompts. `--no-llm` for rule-based (CI). |
 | **ai-verify-totals** | Sum a numeric field, optional `--expected=N`; adds `total` and `valid`. |
 | **ai-csv** | Convert NDJSON to CSV. |
 
@@ -42,11 +42,25 @@ npm test
 
 After build, use `npx` or add `node_modules/.bin` to PATH to run `ai-json`, `ai-filter`, etc.
 
+### Local LLM (Ollama) for ai-extract-invoices
+
+**ai-extract-invoices** is powered by a local model so it can handle messy receipts, emails, or transcripts—not just rigid formats. You need [Ollama](https://ollama.com) installed and running:
+
+```bash
+# Install Ollama from https://ollama.com, then:
+ollama serve          # start the server (or run Ollama app)
+ollama pull llama3    # or deepseek-r1-distill, mistral, etc.
+```
+
+Then run the invoice pipeline without `--no-llm` (default uses LLM). Use `--model=...` to pick a different model. Set `OLLAMA_HOST` if the server is not on localhost.
+
+For CI or when Ollama isn't available, pass **`--no-llm`** to use rule-based extraction so tests and scripts still run.
+
 ### Try it with sample data
 
 Run the example pipelines using the included samples:
 
-**Invoices → CSV:**
+**Invoices → CSV** (uses LLM if Ollama is running; add `--no-llm` to skip):
 ```bash
 cat samples/invoices.ndjson | node dist/agents/ai-json.js | node dist/agents/ai-extract-invoices.js | node dist/agents/ai-verify-totals.js | node dist/agents/ai-csv.js
 ```

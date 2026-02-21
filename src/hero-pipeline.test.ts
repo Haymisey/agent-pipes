@@ -12,7 +12,7 @@ function runPipeline(input: string): Promise<string> {
       stdio: ["pipe", "pipe", "pipe"],
       cwd: process.cwd(),
     });
-    const p2 = spawn(node, [path.join(root, "ai-extract-invoices.js")], {
+    const p2 = spawn(node, [path.join(root, "ai-extract-invoices.js"), "--no-llm"], {
       stdio: ["pipe", "pipe", "pipe"],
       cwd: process.cwd(),
     });
