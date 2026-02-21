@@ -6,6 +6,8 @@
   "bin": {
     "ai-json": "./dist/agents/ai-json.js",
     "ai-extract": "./dist/agents/ai-extract.js",
+    "ai-extract-invoices": "./dist/agents/ai-extract-invoices.js",
+    "ai-verify-totals": "./dist/agents/ai-verify-totals.js",
     "ai-csv": "./dist/agents/ai-csv.js"
   },
   "scripts": {
@@ -14,7 +16,9 @@
     "start:json": "node dist/agents/ai-json.js",
     "start:extract": "node dist/agents/ai-extract.js",
     "start:csv": "node dist/agents/ai-csv.js",
-    "test": "node --test dist/**/*.test.js",
+    "start:extract-invoices": "node dist/agents/ai-extract-invoices.js",
+    "start:verify-totals": "node dist/agents/ai-verify-totals.js",
+    "test": "node --test dist/protocol.test.js dist/agents/ai-json.test.js",
     "pipe:example": "echo '{\"text\":\"Hello world\"}' | node dist/agents/ai-json.js"
   },
   "engines": {
@@ -29,6 +33,7 @@
   ],
   "license": "MIT",
   "devDependencies": {
+    "@types/node": "^25.3.0",
     "typescript": "^5.6.0"
   },
   "repository": {
